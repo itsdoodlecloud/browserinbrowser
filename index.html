@@ -1,22 +1,69 @@
 <p>Browser In Browser</p>
+
+<button id="backBtn" onclick="goBack()" disabled>Back</button>
+<button id="forwardBtn" onclick="goForward()" disabled>Forward</button>
 <input type="url" id="urlInput" placeholder="https://example.com" />
 <button onclick="loadIframe()">Load Page</button>
+<button onclick="resetBrowser()">Reset</button>
 
 <br><br>
-
 <iframe id="myIframe" width="600" height="400" title="Embedded Page"></iframe>
 
 <script>
-  function loadIframe() {
-  let url = document.getElementById('urlInput').value.trim();
+  let historyStack = [];
+  let currentIndex = -1;
 
-  // Automatically prepend https:// if missing
-  if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
-    url = 'https://' + url;
+  function updateButtons() {
+    document.getElementById('backBtn').disabled = currentIndex <= 0;
+    document.getElementById('forwardBtn').disabled = currentIndex >= historyStack.length - 1;
   }
 
-  document.getElementById('myIframe').src = url;
-}
+  function loadIframe() {
+    let url = document.getElementById('urlInput').value.trim();
+    if (!url) return;
 
+    // Automatically prepend https:// if missing
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://' + url;
+    }
+
+    // Remove forward history if navigating to a new page after going back
+    historyStack = historyStack.slice(0, currentIndex + 1);
+    historyStack.push(url);
+    currentIndex++;
+
+    document.getElementById('urlInput').value = url;
+    document.getElementById('myIframe').src = url;
+    updateButtons();
+  }
+
+  function goBack() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      const url = historyStack[currentIndex];
+      document.getElementById('urlInput').value = url;
+      document.getElementById('myIframe').src = url;
+      updateButtons();
+    }
+  }
+
+  function goForward() {
+    if (currentIndex < historyStack.length - 1) {
+      currentIndex++;
+      const url = historyStack[currentIndex];
+      document.getElementById('urlInput').value = url;
+      document.getElementById('myIframe').src = url;
+      updateButtons();
+    }
+  }
+
+  function resetBrowser() {
+    historyStack = [];
+    currentIndex = -1;
+    document.getElementById('urlInput').value = '';
+    document.getElementById('myIframe').src = 'about:blank';
+    updateButtons();
+  }
 </script>
+
 <p>this is not a proxy! it is using iframe connection and no backend servers! unfortunately, this means some sites may not work due to their policy on embedding.</p>
