@@ -1,0 +1,22 @@
+<p>Browser In Browser</p>
+<input type="url" id="urlInput" placeholder="https://example.com" />
+<button onclick="loadIframe()">Load Page</button>
+
+<br><br>
+
+<iframe id="myIframe" width="600" height="400" title="Embedded Page"></iframe>
+
+<script>
+  function loadIframe() {
+  let url = document.getElementById('urlInput').value.trim();
+
+  // Automatically prepend https:// if missing
+  if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+    url = 'https://' + url;
+  }
+
+  document.getElementById('myIframe').src = url;
+}
+
+</script>
+<p>this is not a proxy! it is using iframe connection and no backend servers! unfortunately, this means some sites may not work due to their policy on embedding.</p>
